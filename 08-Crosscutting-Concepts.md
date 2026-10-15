@@ -107,8 +107,16 @@ switches; it overrides configured values only through `--stop-rollback-on-missin
 | Defaults cascade | `ProductDefaults` to `ProductOptions`; `TargetGroupDefaults` to `TargetGroupOptions`; `TargetDefaults` to `TargetOptions`; `UseCliToolAlias` additionally product to target group to target; only null or blank values are filled | `ProductDefaultsPostConfigureOptions.MergeDefaults` |
 | Directory and file | six `migsettings` levels, then the TOML header; arrays replace | `LoadMigSettingsDefaults`, `ResolveMigSettingsForFile`, `ParseTomlConfig` |
 
+A run binds and validates in the scope of its product (ADR-026): `JsonOptionsSource` reduces the merged document to the shared
+sections (`Repository`, `DatabaseLogging`, `ProductDefaults`, `Serilog`, `CliTools`) and the elements of `Products` whose alias is the
+`--product` of the run (`ConfigurationProductScope` in `Shared`) before the document is bound, and `IMigrationContextFactory.Create`
+does the same for options a host built in memory (`RayMigratorOptionsPreparer.IsolateProduct`); a fault in another product does not
+reach the run, and a product the files do not name fails while they are loaded.
+
 Validation runs in three stages at startup: data annotations (`[Required]`, `[RegularExpression]`, `[RayEnum]`, `[RayRangeInt]`,
-`[RayEncoding]`, `[RayConnectionString]`, `[RayDirectoryExists]`; `RayRangeInt` also writes its default into a null property),
+`[RayEncoding]`, `[RayConnectionString]`, `[RayDirectoryExists]`; `RayRangeInt` writes its numeric default into a number that is
+left out and `RayEncoding` the encoding default `UTF-8` into an encoding that is left out or empty; a failed element is named by
+alias through `RayMigratorDataAnnotationValidateOptions`),
 then `RuleCatalog.RunAll(ValidationInput)` invoked by `RayMigratorOptionsValidator` through `OptionsValidationInputAdapter`, then
 engine aware checks outside the catalog (`SchemaNameValidator`, `ConnectionValidator`,
 `TemplateCache.ValidateConfigurationAgainstTemplateCache`). Rule ids follow `RULE_{group}_{n}` as declared in `RuleIds`
@@ -349,14 +357,14 @@ RayMigrator. Migration SQL runs exactly as written and `{ENV:*}` values are subs
 templates bind values as parameters. Least privilege: the repository account must create the schema and the 11 tables on first
 contact (`Repository_CheckCreate`) and needs only DML afterwards. `SECURITY.md` asks operators to restrict database accounts to
 what the migrations need and to keep a verified backup; vulnerabilities are reported privately (GitHub private reporting or
-`raymigrator@raycoon.com`), acknowledged within five business days and fixed in the latest 0.18.x only.
+`raymigrator@raycoon.com`), acknowledged within five business days and fixed in the latest 0.19.x only.
 Authoritative pages: [Security policy](https://github.com/RAYCOON/RayMigrator/blob/main/SECURITY.md), [Environment variables](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/06-configuration-reference/environment-variables.md), [CLI tools options](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/06-configuration-reference/cli-tools-options.md).
 
 ## 8.7 Development Concepts
 
 ### Dependency injection and the context pattern
 
-`DirectModePipeline` builds a standard `IHost`: `RayMigratorOptions` with `ValidateDataAnnotations` and `ValidateOnStart`, the
+`DirectModePipeline` builds a standard `IHost`: `RayMigratorOptions` with `RayMigratorDataAnnotationValidateOptions` and `ValidateOnStart`, the
 singletons `DatabaseLogWriter`, `TemplateCache`, `TemplateExecutor` and `MigrationContext`, the scoped `RayMigratorService`, and
 `AddRayMigratorServices(RayMigratorHostMode.Cli)` from `Raycoon.RayMigrator.Services`, which registers `IMigrationService` and
 `ICliToolExecutor` as scoped, `IMigrationContextFactory` and `IRepositorySchemaService` as singletons and the accessor per host mode,
