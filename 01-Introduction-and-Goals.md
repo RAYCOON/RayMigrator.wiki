@@ -11,7 +11,7 @@ RayMigrator is a cross platform database migration framework for versioned,
 release based schema migrations. It is written in C# for .NET 8, 9 and 10,
 published as a command line tool (`Raycoon.RayMigrator.Console`) and as NuGet
 packages, and developed by RAYCOON.com GmbH under the Business Source License
-1.1 with an Additional Use Grant. The current release line is 0.17.x (0.18.0 in development), a
+1.1 with an Additional Use Grant. The current release line is 0.18.x (0.19.0 in development), a
 pre-1.0 version that is explicitly not yet proven across a broad range of
 production workloads.
 
@@ -68,10 +68,10 @@ controls transaction use and overrides error handling per file.
 - **Not an undo for arbitrary failures.** Rollback relies on the rollback
   files you provide and on the engine's transaction capabilities. On MariaDB
   and MySQL, DDL commits implicitly.
-- **Not a managed service.** The engine runs standalone with JSON
-  configuration. The `OperatingMode` enum (`Standalone`, `ManagedLocal`,
-  `ManagedRemote`) exists only as a contract for the separate RayMigrator
-  Studio product and is not read by the engine.
+- **Not a managed service.** The CLI runs standalone with JSON
+  configuration, one run per process. The separate RayMigrator Studio product
+  hosts the engine packages in its own process and passes options it builds
+  in memory to `IMigrationContextFactory`; the CLI never talks to it.
 - **Not yet an Oracle (or other engine) migrator.** Only the five engines
   above ship in the repository; further engines are the domain of DAL plugins.
 
