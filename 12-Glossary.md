@@ -11,7 +11,7 @@ the mechanism. The
 [appendix glossary](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/appendix/glossary.md)
 in the repository remains the reference for class level entries (exception
 types, model classes, event ids); this page is the architecture level subset
-and every value on it was verified against the source tree of the 0.20.x
+and every value on it was verified against the source tree of the 0.21.x
 line. Spellings follow the terminology table of the arc42 authoring guide, so
 a term is written here exactly as it appears in chapters 01 to 11.
 
@@ -123,7 +123,7 @@ asserted by the tests; the CLI accepts the names case insensitively.
 | `--cancelled-action` / `-ca` | CLI option (`migrate-up`, `migrate-down`, `baseline`) | `terminate` (default), `rollback-file`, `rollback-run` or `rollback-release`: what a `migrate-up` does after Ctrl+C or SIGTERM stopped it; `migrate-down` and `baseline` accept the option and ignore it | [Global options](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/08-cli-reference/global-options.md#--cancelled-action--ca) |
 | `--stop-rollback-on-missing-rollback-file` / `-sromrf` | CLI option (`migrate-up`) | Overrides `StopRollbackOnMissingRollbackFile` for the error recovery chain of this run | [Command reference](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/08-cli-reference/command-reference.md) |
 | `--scope` / `-s` | CLI option (`validate-hash`, `fix`) | `file`, `sqlblocks` or `disabled` for `validate-hash`; `all` or `orphanedruns` for `fix` | [Command reference](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/08-cli-reference/command-reference.md) |
-| `--older-than` / `-ot`, `--last-migration-status` / `-lms` | CLI options (`fix`) | Minimum age in minutes of the last heartbeat of an open run to count it as orphaned (default 2); status set on its open records, `not-migrated` or `migrated`; without it each record keeps the progress of its file | [Command reference](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/08-cli-reference/command-reference.md#fix) |
+| `--older-than` / `-ot`, `--last-migration-status` / `-lms` | CLI options (`fix`) | Minimum age in minutes of the last heartbeat of an open run to count it as orphaned (default `Repository.OrphanedRunThresholdInMinutes`); status set on its open records, `not-migrated` or `migrated`; without it each record keeps the progress of its file | [Command reference](https://github.com/RAYCOON/RayMigrator/blob/main/Docs/08-cli-reference/command-reference.md#fix) |
 
 ## Architecture and technology terms
 
